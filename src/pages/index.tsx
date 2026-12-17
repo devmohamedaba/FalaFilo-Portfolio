@@ -4,14 +4,20 @@ import { content, type Lang } from "../data/content";
 import { coach, site } from "../data/site";
 import { pathFor } from "../data/seo";
 import { Bmi, Faq, Gallery, Plans, Services, Steps } from "../components/blocks";
+import { extra } from "../data/extra";
+import { articles, published, type Slug } from "../data/articles";
+import { ArticleCards, Compare, Finder } from "../components/features";
+import { CheckIcon } from "../components/icons";
 import { BookButton, btn, Photo, primary, Section, waLink } from "../components/ui";
 
 export function Home({ lang }: { lang: Lang }) {
   const t = content[lang];
   return (
     <>
-      <section className="overflow-hidden bg-ink text-sand">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 md:grid-cols-[1.2fr_1fr] md:py-24">
+      <section className="relative overflow-hidden bg-ink text-sand">
+        <img src="/images/gym-floor.webp" alt="" width={850} height={850} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-15" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink to-transparent" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 md:grid-cols-[1.2fr_1fr] md:py-24">
           <div>
             <h1 className="font-head text-4xl font-extrabold leading-snug md:text-5xl md:leading-tight lg:text-[3.5rem]">
               {t.hero.h1a}<span className="block text-brand">{t.hero.h1b}</span>
@@ -25,12 +31,17 @@ export function Home({ lang }: { lang: Lang }) {
           </div>
           <Photo lang={lang} />
         </div>
-        <div aria-hidden="true" className="stripes h-4" />
+        <ul className="relative mx-auto grid max-w-6xl gap-3 px-5 pb-10 sm:grid-cols-3">
+          {extra[lang].badges.map((b) => <li key={b} className="flex items-center gap-3 rounded-2xl border border-sand/15 bg-ink-2/80 p-4 font-bold"><span className="text-brand"><CheckIcon /></span>{b}</li>)}
+        </ul>
+        <div aria-hidden="true" className="stripes relative h-4" />
       </section>
       <Services lang={lang} />
       <Plans lang={lang} />
+      <Finder lang={lang} />
       <Steps lang={lang} />
       <Gallery lang={lang} />
+      <ArticleCards lang={lang} title={extra[lang].latest} />
       <section className="bg-brand py-14 text-center">
         <h2 className="mb-6 px-5 font-head text-3xl font-extrabold">{t.contactTitle}</h2>
         <BookButton lang={lang} className={`${btn} bg-ink text-sand`} />
@@ -63,7 +74,7 @@ export function About({ lang }: { lang: Lang }) {
   );
 }
 
-export const Programs = ({ lang }: { lang: Lang }) => (<><Plans lang={lang} h1 /><Bmi lang={lang} /></>);
+export const Programs = ({ lang }: { lang: Lang }) => (<><Plans lang={lang} h1 /><Compare lang={lang} /><Finder lang={lang} /><Bmi lang={lang} /></>);
 export const FaqPage = ({ lang }: { lang: Lang }) => <Faq lang={lang} h1 />;
 
 export function Contact({ lang }: { lang: Lang }) {
@@ -121,4 +132,34 @@ export function Contact({ lang }: { lang: Lang }) {
 export function NotFound({ lang }: { lang: Lang }) {
   const t = content[lang];
   return <Section title={t.notFound} h1><Link to={pathFor(lang, "")} className={primary}>{t.back}</Link></Section>;
+}
+
+export const ArticlesPage = ({ lang }: { lang: Lang }) => <ArticleCards lang={lang} title={extra[lang].articles} h1 />;
+
+export function ArticlePage({ lang, slug }: { lang: Lang; slug: Slug }) {
+  const a = articles[lang][slug];
+  return (
+    <>
+      <Section title={a.title} h1>
+        <article className="max-w-3xl space-y-8 text-lg leading-9">
+          <p className="text-sm text-stone">{extra[lang].updated}: <time dateTime={published}>{published}</time> · {coach[lang].name}</p>
+          <p className="font-bold">{a.intro}</p>
+          {a.sections.map(([h, p]) => <section key={h}><h2 className="mb-2 font-head text-2xl font-bold">{h}</h2><p className="text-stone">{p}</p></section>)}
+          <p className="text-sm text-stone">{content[lang].disclaimer}</p>
+          <BookButton lang={lang} />
+        </article>
+      </Section>
+      <ArticleCards lang={lang} title={extra[lang].related} skip={slug} />
+    </>
+  );
+}
+
+export function Privacy({ lang }: { lang: Lang }) {
+  return (
+    <Section title={extra[lang].privacy} h1>
+      <div className="max-w-3xl space-y-7">
+        {extra[lang].privacyBody.map(([h, p]) => <div key={h}><h2 className="font-head text-xl font-bold">{h}</h2><p className="mt-2 leading-8 text-stone">{p}</p></div>)}
+      </div>
+    </Section>
+  );
 }

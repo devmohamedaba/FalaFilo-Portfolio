@@ -17,6 +17,8 @@ npm run build
 - [ ] `url`: غيّره إن اختلف رابط Vercel أو ربطت دومين
 - [ ] تأكد من حقوق استخدام صور `public/images`
 
+المقالات في `src/data/articles.ts` (حدّث `published` عند إضافة مقال)، ونصوص الإضافات في `src/data/extra.ts`.
+
 النصوص في `src/data/content.ts`، وعناوين وأوصاف SEO في `src/data/seo.ts`.
 
 ## النشر على Vercel

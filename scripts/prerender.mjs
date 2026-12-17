@@ -10,7 +10,10 @@ const head = (s, lang) => `<title>${esc(s.title)}</title>
     <link rel="alternate" hreflang="ar-QA" href="${s.alternates.ar}" />
     <link rel="alternate" hreflang="en-QA" href="${s.alternates.en}" />
     <link rel="alternate" hreflang="x-default" href="${s.alternates.ar}" />
-    <meta property="og:type" content="website" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="${s.type}" />
+    <meta property="og:locale:alternate" content="${lang === "ar" ? "en_US" : "ar_QA"}" />
+    <meta property="og:image:alt" content="${esc(s.title)}" />
     <meta property="og:site_name" content="${site.brand}" />
     <meta property="og:locale" content="${lang === "ar" ? "ar_QA" : "en_US"}" />
     <meta property="og:title" content="${esc(s.title)}" />
@@ -33,7 +36,7 @@ for (const lang of ["ar", "en"]) for (const page of pages) {
   const s = seoFor(lang, page);
   // cleanUrls: /about -> about.html
   write(`dist${path === "/" ? "/index" : path}.html`, fill(head(s, lang), render(path), lang));
-  urls.push(`  <url><loc>${s.canonical}</loc><xhtml:link rel="alternate" hreflang="ar-QA" href="${s.alternates.ar}"/><xhtml:link rel="alternate" hreflang="en-QA" href="${s.alternates.en}"/></url>`);
+  urls.push(`  <url><loc>${s.canonical}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod><xhtml:link rel="alternate" hreflang="ar-QA" href="${s.alternates.ar}"/><xhtml:link rel="alternate" hreflang="en-QA" href="${s.alternates.en}"/></url>`);
 }
 write("dist/404.html", fill('<title>الصفحة غير موجودة | FalaFilo</title>\n    <meta name="robots" content="noindex" />', render("/404"), "ar"));
 write("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`);
