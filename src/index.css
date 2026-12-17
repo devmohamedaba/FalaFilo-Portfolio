@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-sand font-body text-ink antialiased; }
+:focus-visible { outline: 3px solid #E5B800; outline-offset: 3px; }
+.stripes { background: repeating-linear-gradient(-45deg, #FFD321 0 14px, #171614 14px 22px); }
+.field { @apply mt-2 block w-full rounded-xl border-2 border-sand-2 bg-sand px-4 py-3 font-normal text-ink; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

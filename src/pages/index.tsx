@@ -1,0 +1,124 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { content, type Lang } from "../data/content";
+import { coach, site } from "../data/site";
+import { pathFor } from "../data/seo";
+import { Bmi, Faq, Gallery, Plans, Services, Steps } from "../components/blocks";
+import { BookButton, btn, Photo, primary, Section, waLink } from "../components/ui";
+
+export function Home({ lang }: { lang: Lang }) {
+  const t = content[lang];
+  return (
+    <>
+      <section className="overflow-hidden bg-ink text-sand">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 md:grid-cols-[1.2fr_1fr] md:py-24">
+          <div>
+            <h1 className="font-head text-4xl font-extrabold leading-snug md:text-5xl md:leading-tight lg:text-[3.5rem]">
+              {t.hero.h1a}<span className="block text-brand">{t.hero.h1b}</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-9 text-sand/80">{t.hero.lead}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <BookButton lang={lang} />
+              <Link to={pathFor(lang, "programs")} className={`${btn} border-2 border-sand/30 hover:border-brand`}>{t.seePrograms}</Link>
+            </div>
+            <p className="mt-8 font-head font-bold">{coach[lang].name} <span className="block text-sm font-normal text-sand/70">{coach[lang].title}</span></p>
+          </div>
+          <Photo lang={lang} />
+        </div>
+        <div aria-hidden="true" className="stripes h-4" />
+      </section>
+      <Services lang={lang} />
+      <Plans lang={lang} />
+      <Steps lang={lang} />
+      <Gallery lang={lang} />
+      <section className="bg-brand py-14 text-center">
+        <h2 className="mb-6 px-5 font-head text-3xl font-extrabold">{t.contactTitle}</h2>
+        <BookButton lang={lang} className={`${btn} bg-ink text-sand`} />
+      </section>
+    </>
+  );
+}
+
+export function About({ lang }: { lang: Lang }) {
+  const t = content[lang];
+  return (
+    <>
+      <Section title={t.aboutTitle} h1>
+        <div className="grid items-center gap-12 md:grid-cols-[1.3fr_1fr]">
+          <div className="space-y-5 text-lg leading-9">
+            <p className="font-head font-bold">{coach[lang].title}</p>
+            {t.about.map((p) => <p key={p} className="text-stone">{p}</p>)}
+            <BookButton lang={lang} />
+          </div>
+          <Photo lang={lang} />
+        </div>
+      </Section>
+      <Section title={t.valuesTitle} tone="sand2">
+        <ul className="grid gap-5 md:grid-cols-3">
+          {t.values.map(([h, p]) => <li key={h} className="rounded-3xl bg-white p-6"><h3 className="font-head text-lg font-bold">{h}</h3><p className="mt-2 text-stone">{p}</p></li>)}
+        </ul>
+      </Section>
+      <Steps lang={lang} />
+    </>
+  );
+}
+
+export const Programs = ({ lang }: { lang: Lang }) => (<><Plans lang={lang} h1 /><Bmi lang={lang} /></>);
+export const FaqPage = ({ lang }: { lang: Lang }) => <Faq lang={lang} h1 />;
+
+export function Contact({ lang }: { lang: Lang }) {
+  const t = content[lang], f = t.form;
+  const [params] = useSearchParams();
+  const [v, setV] = useState({ name: "", phone: "", goal: "", plan: "", msg: "" });
+  const [err, setErr] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState("");
+  useEffect(() => { const p = params.get("plan"); if (p) setV((s) => ({ ...s, plan: p })); }, [params]);
+  const bind = (k: keyof typeof v) => ({ id: k, value: v[k], className: "field", "aria-invalid": !!err[k], "aria-describedby": err[k] ? `${k}-err` : undefined, onChange: (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value }) });
+  const error = (k: string) => err[k] && <p id={`${k}-err`} className="mt-1 text-sm font-bold text-red-700">{err[k]}</p>;
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const x: Record<string, string> = {};
+    if (v.name.trim().length < 2) x.name = f.errName;
+    const digits = v.phone.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632)).replace(/\D/g, "");
+    if (digits.length < 8 || digits.length > 15) x.phone = f.errPhone;
+    if (!v.goal.trim()) x.goal = f.errGoal;
+    setErr(x);
+    if (Object.keys(x).length) return setStatus("");
+    if (!site.whatsapp) return setStatus(f.noNumber);
+    const plan = t.plans.find((p) => p.id === v.plan)?.name ?? f.any;
+    const text = [t.wa, `${f.name}: ${v.name}`, `${f.phone}: ${v.phone}`, `${f.goal}: ${v.goal}`, `${f.plan}: ${plan}`, v.msg].filter(Boolean).join("\n");
+    window.open(waLink(text), "_blank", "noopener");
+    setStatus(f.ok);
+  };
+  const socials = Object.entries(site.social).filter(([, u]) => u);
+  return (
+    <Section title={t.contactTitle} h1>
+      <div className="grid gap-10 md:grid-cols-[1.5fr_1fr]">
+        <form onSubmit={submit} noValidate className="space-y-5 rounded-3xl bg-white p-6 md:p-8">
+          <p className="text-stone">{t.contactLead}</p>
+          <div><label htmlFor="name" className="font-bold">{f.name}</label><input {...bind("name")} autoComplete="name" />{error("name")}</div>
+          <div><label htmlFor="phone" className="font-bold">{f.phone}</label><input {...bind("phone")} type="tel" dir="ltr" autoComplete="tel" />{error("phone")}</div>
+          <div><label htmlFor="goal" className="font-bold">{f.goal}</label><input {...bind("goal")} />{error("goal")}</div>
+          <div><label htmlFor="plan" className="font-bold">{f.plan}</label><select {...bind("plan")}><option value="">{f.any}</option>{t.plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+          <div><label htmlFor="msg" className="font-bold">{f.msg}</label><textarea {...bind("msg")} rows={4} /></div>
+          <button className={primary}>{f.send}</button>
+          <p role="status" className="font-bold">{status}</p>
+          <p className="text-sm text-stone">{f.privacy}</p>
+        </form>
+        {(site.email || site.location[lang] || socials.length > 0) && (
+          <aside className="space-y-4">
+            <h2 className="font-head text-xl font-bold">{t.contactInfo}</h2>
+            {site.email && <p>{t.emailL}: <a className="underline" href={`mailto:${site.email}`}>{site.email}</a></p>}
+            {site.location[lang] && <p>{t.locationL}: {site.location[lang]}</p>}
+            {socials.length > 0 && <p>{t.followL}: {socials.map(([n, u]) => <a key={n} className="me-3 underline" href={u} rel="me noopener" target="_blank">{n}</a>)}</p>}
+          </aside>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+export function NotFound({ lang }: { lang: Lang }) {
+  const t = content[lang];
+  return <Section title={t.notFound} h1><Link to={pathFor(lang, "")} className={primary}>{t.back}</Link></Section>;
+}
