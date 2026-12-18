@@ -1,5 +1,6 @@
 export const extra = {
   ar: {
+    read: "د قراءة", takeawaysTitle: "الخلاصة", ctaTitle: "تبي برنامج يناسبك؟", ctaBody: "احجز استشارة مجانية، وخلنا نحدد هدفك ونبدأ.", phoneL: "واتساب", by: "بقلم", all: "كل المقالات",
     articles: "المقالات", privacy: "سياسة الخصوصية", close: "إغلاق القائمة", whatsapp: "تواصل عبر واتساب",
     badges: ["استشارة أولى مجانية", "خطة حسب هدفك", "متابعة مستمرة"],
     finderTitle: "أي برنامج يناسبك؟", finderQ: "ما مستوى خبرتك في التمرين؟",
@@ -11,6 +12,7 @@ export const extra = {
     privacyBody: [["البيانات التي تكتبها", "نموذج الحجز لا يحفظ بياناتك على الموقع. عند الضغط على الإرسال تُفتح محادثة واتساب برسالتك، وتخضع لسياسة خصوصية واتساب."], ["ملفات تعريف الارتباط والتحليلات", "لا يستخدم الموقع حالياً ملفات تعريف ارتباط للتتبع ولا أدوات تحليلات."], ["الاستضافة", "قد يسجل مزود الاستضافة بيانات تقنية مثل عنوان IP لتشغيل الموقع وحمايته."]],
   },
   en: {
+    read: "min read", takeawaysTitle: "Key takeaways", ctaTitle: "Want a program that fits you?", ctaBody: "Book a free consultation and we'll set your goal and get started.", phoneL: "WhatsApp", by: "By", all: "All articles",
     articles: "Articles", privacy: "Privacy policy", close: "Close menu", whatsapp: "Chat on WhatsApp",
     badges: ["Free first consultation", "A plan for your goal", "Ongoing follow-up"],
     finderTitle: "Which program suits you?", finderQ: "How experienced are you?",

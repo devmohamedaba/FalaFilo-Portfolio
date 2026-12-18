@@ -1,12 +1,14 @@
 // ✏️ عدّل بيانات المدرب من هنا فقط — Edit all business details here.
 export const site = {
-  url: "https://falafilo-portfolio.vercel.app", // غيّره عند ربط دومين خاص
+  url: "https://falafilo.vercel.app", // غيّره عند ربط دومين خاص
   brand: "FalaFilo",
-  whatsapp: "", // مثال: "97455555555" (مفتاح قطر + 8 أرقام، بدون + أو مسافات)
+  whatsapp: "97450716133", // مفتاح قطر + 8 أرقام، بدون + أو مسافات
+  phoneDisplay: "+974 5071 6133",
   email: "", // مثال: "coach@example.com"
   location: { ar: "", en: "" }, // مثال: اسم الجيم والمنطقة
   social: { instagram: "", facebook: "", youtube: "", tiktok: "" },
-  photo: "", // ضع الصورة في public/images ثم اكتب: "/images/ayman.webp" (مقاس 4:5)
+  photo: "/images/ayman-768.webp", // مقاس 4:5 (768×960)
+  photoSmall: "/images/ayman-480.webp", // نسخة الموبايل (480×600)
 };
 
 export const coach = {

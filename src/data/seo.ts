@@ -1,7 +1,7 @@
 import { content, type Lang } from "./content";
 import { coach, site } from "./site";
 import { extra } from "./extra";
-import { articles, articleSlugs, published, type Slug } from "./articles";
+import { articles, articleSlugs, dates, type Slug } from "./articles";
 
 export const navPages = ["", "about", "programs", "articles", "faq", "contact"] as const;
 export const pages = [...navPages, "privacy", ...articleSlugs.map((s) => `articles/${s}` as const)] as const;
@@ -46,7 +46,9 @@ export function trailFor(lang: Lang, page: Page): Page[] {
 
 export function seoFor(lang: Lang, page: Page) {
   const slug = slugOf(page);
-  const [title, description] = slug ? [`${articles[lang][slug].title} | FalaFilo`, articles[lang][slug].description] : meta[lang][page];
+  const [title, description] = slug
+    ? [`${articles[lang][slug].title} | FalaFilo`.length <= 65 ? `${articles[lang][slug].title} | FalaFilo` : articles[lang][slug].title, articles[lang][slug].description]
+    : meta[lang][page];
   const url = (l: Lang) => site.url + pathFor(l, page);
   const t = content[lang];
   const coachId = `${site.url}/#coach`, webId = `${site.url}/#website`, image = `${site.url}/og-image.jpg`;
@@ -57,11 +59,12 @@ export function seoFor(lang: Lang, page: Page) {
       ...(site.photo && { image: site.url + site.photo }), sameAs: Object.values(site.social).filter(Boolean) },
     { "@type": "ProfessionalService", "@id": `${site.url}/#service`, name: `${site.brand} - ${coach[lang].name}`, url: site.url,
       image, areaServed: { "@type": "Country", name: "Qatar" }, founder: { "@id": coachId },
-      ...(site.whatsapp && { telephone: `+${site.whatsapp}` }), ...(site.email && { email: site.email }) },
+      ...(site.whatsapp && { telephone: `+${site.whatsapp}`, contactPoint: { "@type": "ContactPoint", telephone: `+${site.whatsapp}`, contactType: "customer service", areaServed: "QA", availableLanguage: ["Arabic", "English"] } }), ...(site.email && { email: site.email }) },
   ];
   if (page) graph.push({ "@type": "BreadcrumbList", itemListElement: trailFor(lang, page).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: labelFor(lang, p), item: site.url + pathFor(lang, p) })) });
   if (page === "faq") graph.push({ "@type": "FAQPage", mainEntity: t.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   if (page === "programs") t.plans.forEach((p) => graph.push({ "@type": "Service", name: p.name, description: p.desc, serviceType: "Personal training", provider: { "@id": coachId }, areaServed: "Qatar" }));
-  if (slug) graph.push({ "@type": "Article", headline: articles[lang][slug].title, description, image, datePublished: published, author: { "@id": coachId }, mainEntityOfPage: { "@id": url(lang) } });
-  return { title, description, type: slug ? "article" : "website", canonical: url(lang), alternates: { ar: url("ar"), en: url("en") }, jsonLd: { "@context": "https://schema.org", "@graph": graph } };
+  if (page === "articles") graph.push({ "@type": "Blog", "@id": `${url(lang)}#blog`, name: extra[lang].articles, inLanguage: lang === "ar" ? "ar-QA" : "en", blogPost: articleSlugs.map((s) => ({ "@type": "BlogPosting", headline: articles[lang][s].title, url: site.url + pathFor(lang, `articles/${s}`), datePublished: dates[s] })) });
+  if (slug) graph.push({ "@type": "Article", headline: articles[lang][slug].title, description, image, datePublished: dates[slug], dateModified: dates[slug], inLanguage: lang === "ar" ? "ar-QA" : "en", articleSection: articles[lang][slug].tag, author: { "@id": coachId }, publisher: { "@id": coachId }, mainEntityOfPage: { "@id": url(lang) } });
+  return { title, description, published: slug ? dates[slug] : "", author: coach[lang].name, type: slug ? "article" : "website", canonical: url(lang), alternates: { ar: url("ar"), en: url("en") }, jsonLd: { "@context": "https://schema.org", "@graph": graph } };
 }

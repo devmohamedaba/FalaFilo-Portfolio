@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { content, type Lang } from "../data/content";
 import { extra } from "../data/extra";
-import { articles, articleSlugs, type Slug } from "../data/articles";
+import { articles, articleSlugs, readMins, type Slug } from "../data/articles";
 import { site } from "../data/site";
 import { pathFor } from "../data/seo";
 import { dark, primary, Section, waLink } from "./ui";
@@ -76,19 +76,26 @@ export function Compare({ lang }: { lang: Lang }) {
   );
 }
 
-export function ArticleCards({ lang, title, skip, h1 = false }: { lang: Lang; title: string; skip?: Slug; h1?: boolean }) {
+export function ArticleCards({ lang, title, skip, limit, h1 = false }: { lang: Lang; title: string; skip?: Slug; limit?: number; h1?: boolean }) {
   const H = h1 ? "h2" : "h3";
+  const x = extra[lang];
+  const list = articleSlugs.filter((s) => s !== skip).slice(0, limit);
   return (
     <Section title={title} tone="sand2" h1={h1}>
-      <div className="grid gap-6 md:grid-cols-3">
-        {articleSlugs.filter((s) => s !== skip).map((s) => (
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {list.map((s) => (
           <article key={s} className="flex flex-col rounded-3xl border-t-8 border-brand bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-            <H className="font-head text-xl font-bold">{articles[lang][s].title}</H>
+            <p className="flex items-center justify-between text-sm font-bold text-stone">
+              <span className="rounded-full bg-sand-2 px-3 py-1">{articles[lang][s].tag}</span>
+              <span>{readMins(lang, s)} {x.read}</span>
+            </p>
+            <H className="mt-4 font-head text-xl font-bold leading-8">{articles[lang][s].title}</H>
             <p className="mb-5 mt-3 leading-7 text-stone">{articles[lang][s].intro}</p>
-            <Link to={pathFor(lang, `articles/${s}`)} className={`${primary} mt-auto self-start`}>{extra[lang].readMore}<span className="sr-only">: {articles[lang][s].title}</span></Link>
+            <Link to={pathFor(lang, `articles/${s}`)} className={`${primary} mt-auto self-start`}>{x.readMore}<span className="sr-only">: {articles[lang][s].title}</span></Link>
           </article>
         ))}
       </div>
+      {limit && <div className="mt-8"><Link to={pathFor(lang, "articles")} className={dark}>{x.all}</Link></div>}
     </Section>
   );
 }

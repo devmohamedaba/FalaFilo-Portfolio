@@ -5,7 +5,7 @@ import { coach, site } from "../data/site";
 import { pathFor } from "../data/seo";
 import { Bmi, Faq, Gallery, Plans, Services, Steps } from "../components/blocks";
 import { extra } from "../data/extra";
-import { articles, published, type Slug } from "../data/articles";
+import { articles, dates, readMins, type Slug } from "../data/articles";
 import { ArticleCards, Compare, Finder } from "../components/features";
 import { CheckIcon } from "../components/icons";
 import { BookButton, btn, Photo, primary, Section, waLink } from "../components/ui";
@@ -15,7 +15,7 @@ export function Home({ lang }: { lang: Lang }) {
   return (
     <>
       <section className="relative overflow-hidden bg-ink text-sand">
-        <img src="/images/gym-floor.webp" alt="" width={850} height={850} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover opacity-15" />
+        <img src="/images/gym-floor.webp" alt="" width={850} height={850} decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-15" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink to-transparent" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 md:grid-cols-[1.2fr_1fr] md:py-24">
           <div>
@@ -29,7 +29,7 @@ export function Home({ lang }: { lang: Lang }) {
             </div>
             <p className="mt-8 font-head font-bold">{coach[lang].name} <span className="block text-sm font-normal text-sand/70">{coach[lang].title}</span></p>
           </div>
-          <Photo lang={lang} />
+          <Photo lang={lang} priority />
         </div>
         <ul className="relative mx-auto grid max-w-6xl gap-3 px-5 pb-10 sm:grid-cols-3">
           {extra[lang].badges.map((b) => <li key={b} className="flex items-center gap-3 rounded-2xl border border-sand/15 bg-ink-2/80 p-4 font-bold"><span className="text-brand"><CheckIcon /></span>{b}</li>)}
@@ -41,7 +41,7 @@ export function Home({ lang }: { lang: Lang }) {
       <Finder lang={lang} />
       <Steps lang={lang} />
       <Gallery lang={lang} />
-      <ArticleCards lang={lang} title={extra[lang].latest} />
+      <ArticleCards lang={lang} title={extra[lang].latest} limit={3} />
       <section className="bg-brand py-14 text-center">
         <h2 className="mb-6 px-5 font-head text-3xl font-extrabold">{t.contactTitle}</h2>
         <BookButton lang={lang} className={`${btn} bg-ink text-sand`} />
@@ -116,14 +116,13 @@ export function Contact({ lang }: { lang: Lang }) {
           <p role="status" className="font-bold">{status}</p>
           <p className="text-sm text-stone">{f.privacy}</p>
         </form>
-        {(site.email || site.location[lang] || socials.length > 0) && (
-          <aside className="space-y-4">
-            <h2 className="font-head text-xl font-bold">{t.contactInfo}</h2>
-            {site.email && <p>{t.emailL}: <a className="underline" href={`mailto:${site.email}`}>{site.email}</a></p>}
-            {site.location[lang] && <p>{t.locationL}: {site.location[lang]}</p>}
-            {socials.length > 0 && <p>{t.followL}: {socials.map(([n, u]) => <a key={n} className="me-3 underline" href={u} rel="me noopener" target="_blank">{n}</a>)}</p>}
-          </aside>
-        )}
+        <aside className="space-y-4">
+          <h2 className="font-head text-xl font-bold">{t.contactInfo}</h2>
+          {site.whatsapp && <p>{extra[lang].phoneL}: <a className="font-bold underline" dir="ltr" href={waLink(t.wa)} target="_blank" rel="noopener">{site.phoneDisplay}</a></p>}
+          {site.email && <p>{t.emailL}: <a className="underline" href={`mailto:${site.email}`}>{site.email}</a></p>}
+          {site.location[lang] && <p>{t.locationL}: {site.location[lang]}</p>}
+          {socials.length > 0 && <p>{t.followL}: {socials.map(([n, u]) => <a key={n} className="me-3 underline" href={u} rel="me noopener" target="_blank">{n}</a>)}</p>}
+        </aside>
       </div>
     </Section>
   );
@@ -137,19 +136,32 @@ export function NotFound({ lang }: { lang: Lang }) {
 export const ArticlesPage = ({ lang }: { lang: Lang }) => <ArticleCards lang={lang} title={extra[lang].articles} h1 />;
 
 export function ArticlePage({ lang, slug }: { lang: Lang; slug: Slug }) {
-  const a = articles[lang][slug];
+  const a = articles[lang][slug], x = extra[lang], t = content[lang];
   return (
     <>
       <Section title={a.title} h1>
         <article className="max-w-3xl space-y-8 text-lg leading-9">
-          <p className="text-sm text-stone">{extra[lang].updated}: <time dateTime={published}>{published}</time> · {coach[lang].name}</p>
-          <p className="font-bold">{a.intro}</p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold text-stone">
+            <span className="rounded-full bg-brand px-3 py-1 text-ink">{a.tag}</span>
+            <span>{x.by} {coach[lang].name}</span>
+            <time dateTime={dates[slug]}>{dates[slug]}</time>
+            <span>{readMins(lang, slug)} {x.read}</span>
+          </p>
+          <p className="border-s-4 border-brand ps-5 font-bold">{a.intro}</p>
           {a.sections.map(([h, p]) => <section key={h}><h2 className="mb-2 font-head text-2xl font-bold">{h}</h2><p className="text-stone">{p}</p></section>)}
-          <p className="text-sm text-stone">{content[lang].disclaimer}</p>
-          <BookButton lang={lang} />
+          <aside className="rounded-3xl bg-ink p-7 text-sand">
+            <h2 className="font-head text-xl font-bold text-brand">{x.takeawaysTitle}</h2>
+            <ul className="mt-4 space-y-3">{a.takeaways.map((k) => <li key={k} className="flex gap-3"><span className="text-brand"><CheckIcon /></span>{k}</li>)}</ul>
+          </aside>
+          <div className="rounded-3xl bg-brand p-7 text-ink">
+            <h2 className="font-head text-2xl font-extrabold">{x.ctaTitle}</h2>
+            <p className="mb-5 mt-2">{x.ctaBody}</p>
+            <BookButton lang={lang} className={`${btn} bg-ink text-sand`} />
+          </div>
+          <p className="text-sm text-stone">{t.disclaimer}</p>
         </article>
       </Section>
-      <ArticleCards lang={lang} title={extra[lang].related} skip={slug} />
+      <ArticleCards lang={lang} title={x.related} skip={slug} limit={3} />
     </>
   );
 }

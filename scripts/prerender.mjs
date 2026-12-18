@@ -13,7 +13,9 @@ const head = (s, lang) => `<title>${esc(s.title)}</title>
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="${s.type}" />
     <meta property="og:locale:alternate" content="${lang === "ar" ? "en_US" : "ar_QA"}" />
-    <meta property="og:image:alt" content="${esc(s.title)}" />
+    <meta property="og:image:alt" content="${esc(s.title)}" />${s.published ? `
+    <meta property="article:published_time" content="${s.published}" />
+    <meta property="article:author" content="${esc(s.author)}" />` : ""}
     <meta property="og:site_name" content="${site.brand}" />
     <meta property="og:locale" content="${lang === "ar" ? "ar_QA" : "en_US"}" />
     <meta property="og:title" content="${esc(s.title)}" />

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { content, type Lang } from "./data/content";
-import { coach } from "./data/site";
+import { coach, site } from "./data/site";
 import { labelFor, navPages, pages, pathFor, seoFor, trailFor, type Page } from "./data/seo";
 import { extra } from "./data/extra";
 import { articleSlugs } from "./data/articles";
-import { BookButton } from "./components/ui";
+import { BookButton, waLink } from "./components/ui";
 import { Floating } from "./components/features";
 import { CloseIcon, MenuIcon } from "./components/icons";
 import { About, ArticlePage, ArticlesPage, Contact, FaqPage, Home, NotFound, Privacy, Programs } from "./pages";
@@ -112,6 +112,7 @@ export default function App() {
             <nav aria-label={extra[lang].links}><p className="mb-2 font-head font-bold text-brand">{extra[lang].links}</p><ul>{links}</ul></nav>
             <div className="space-y-4">
               <BookButton lang={lang} />
+              {site.whatsapp && <p>{extra[lang].phoneL}: <a className="font-bold underline" dir="ltr" href={waLink(t.wa)} target="_blank" rel="noopener">{site.phoneDisplay}</a></p>}
               <p className="text-sm text-sand/70">{t.disclaimer}</p>
             </div>
           </div>

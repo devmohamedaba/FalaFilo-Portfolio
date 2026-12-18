@@ -10,9 +10,7 @@ npm run build
 ```
 
 ## ما يجب إكماله قبل الإعلان عن الموقع (`src/data/site.ts`)
-- [ ] `whatsapp`: الرقم بصيغة 974XXXXXXXX (النموذج لا يرسل بدونه)
-- [ ] `photo`: ضع الصورة في `public/images/ayman.webp` (نسبة 4:5) ثم اكتب `/images/ayman.webp`
-- [ ] `email` و `location` و `social` (اختياري)
+- [x] الواتساب والصورة مضافان. بقي: `email` و `location` و `social` (اختياري)
 - [ ] `coach.title`: المسمى المهني الحالي مقترح
 - [ ] `url`: غيّره إن اختلف رابط Vercel أو ربطت دومين
 - [ ] تأكد من حقوق استخدام صور `public/images`
@@ -29,7 +27,7 @@ git branch -M main
 git remote add origin https://github.com/devmohamedaba/FalaFilo-Portfolio.git
 git push -u origin main
 ```
-2. من Vercel: Add New > Project، اختر المستودع، واجعل اسم المشروع `falafilo-portfolio` ثم Deploy.
+2. من Vercel: Add New > Project، اختر المستودع، واجعل اسم المشروع `falafilo` (ليصبح الرابط falafilo.vercel.app) ثم Deploy.
 
 ## بعد النشر
 - Google Search Console: أضف الموقع وأرسل `/sitemap.xml`
